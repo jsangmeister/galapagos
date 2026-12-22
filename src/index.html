@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183b37">
+  <meta name="description" content="Offlinefähiger Tierführer und persönliche Sichtungs-Checkliste für die Galápagos-Inseln.">
+  <title>Galápagos Field Guide</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Galápagos Field Guide Start">
+      <img src="./assets/icon.svg" alt="" width="42" height="42">
+      <span><strong>GALÁPAGOS</strong><small>FIELD GUIDE</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="networkStatus" class="network-pill"><i></i><span>Offline bereit</span></span>
+      <button id="installBtn" class="button button-quiet hidden" type="button">Installieren</button>
+      <button id="backupTopBtn" class="icon-button" type="button" title="Sichtungen sichern" aria-label="Sichtungen sichern">⇧</button>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="intro-panel">
+      <div class="intro-copy">
+        <p class="eyebrow">NATURFÜHRER · SICHTUNGEN · OFFLINE</p>
+        <h1>Die Tierwelt<br><em>der Galápagos-Inseln</em></h1>
+        <p class="intro-sub">Arten entdecken, Lebensräume verstehen und eigene Sichtungen festhalten.</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-head"><span>Deine Entdeckungen</span><strong id="progressText">0 / 301</strong></div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <div class="progress-foot"><span id="progressPercent">0 % gesehen</span><span id="remainingText">301 offen</span></div>
+      </div>
+    </section>
+
+    <nav class="main-tabs" aria-label="Hauptnavigation">
+      <button class="tab active" data-view="species" type="button">Artenlexikon</button>
+      <button class="tab" data-view="checklist" type="button">Meine Checkliste <span id="checkedNav" class="tab-count">0</span></button>
+      <button class="tab" data-view="about" type="button">Quellen & Daten</button>
+    </nav>
+
+    <section id="speciesView" class="view active">
+      <div class="section-heading">
+        <div><p class="eyebrow">ARTENÜBERSICHT</p><h2>Finde deine nächste Entdeckung</h2></div>
+        <span class="result-count" id="resultCount">301 Einträge</span>
+      </div>
+      <div class="filters-panel">
+        <label class="search-field"><span class="sr-only">Arten suchen</span><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Name, Art oder wissenschaftlicher Name …" autocomplete="off"></label>
+        <div class="filter-row">
+          <label><span>Tiergruppe</span><select id="groupFilter"><option value="">Alle Tiergruppen</option></select></label>
+          <label><span>Herkunft</span><select id="originFilter"><option value="">Alle</option><option>Endemisch</option><option>Einheimisch</option><option>Eingeschleppt</option><option>Status im Atlas nicht eindeutig ausgewiesen</option></select></label>
+          <label><span>Insel</span><select id="islandFilter"><option value="">Alle Inseln</option></select></label>
+          <label><span>Status</span><select id="seenFilter"><option value="all">Alle Arten</option><option value="notSeen">Noch nicht gesehen</option><option value="seen">Bereits gesehen</option></select></label>
+        </div>
+        <div class="quick-filters"><button class="chip active" data-quick="all" type="button">Alle</button><button class="chip" data-quick="seen" type="button">Gesehen</button><button class="chip" data-quick="notSeen" type="button">Noch offen</button><button class="chip" data-quick="endemic" type="button">Endemisch</button><button class="chip" data-quick="introduced" type="button">Eingeschleppt</button></div>
+      </div>
+      <div id="speciesGrid" class="species-grid" aria-live="polite"></div>
+      <div id="emptyState" class="empty-state hidden"><div class="empty-symbol">⌕</div><h3>Keine passenden Arten gefunden</h3><p>Ändere die Suche oder setze einzelne Filter zurück.</p><button id="resetFilters" class="button button-outline" type="button">Filter zurücksetzen</button></div>
+    </section>
+
+    <section id="checklistView" class="view">
+      <div class="section-heading checklist-heading">
+        <div><p class="eyebrow">DEIN REISEPROTOKOLL</p><h2>Beobachtete Arten</h2><p class="muted">Sichtungen werden nur auf diesem Gerät gespeichert. Du kannst sie jederzeit exportieren.</p></div>
+        <button id="exportBtn" class="button button-primary" type="button">Exportieren</button>
+      </div>
+      <div class="checklist-summary" id="checklistSummary"></div>
+      <div class="checklist-list" id="checklistList"></div>
+    </section>
+
+    <section id="aboutView" class="view">
+      <div class="section-heading"><div><p class="eyebrow">TRANSPARENZ</p><h2>Quellen, Abdeckung und Datensicherung</h2></div></div>
+      <div class="about-grid">
+        <article class="info-card coverage-card"><p class="eyebrow">DATENSTAND</p><h3 id="coverageTitle">301 Einträge</h3><p id="coverageNote"></p><p class="small-note">Die App ist eine umfangreiche, aber nicht vollständige Artenauswahl. Der Naturführer selbst behandelt nur einen kleinen Teil der bekannten Wirbellosenarten.</p></article>
+        <article class="info-card"><p class="eyebrow">DEINE DATEN</p><h3>Lokale Sichtungsliste</h3><p>Haken, Datum, Fundort und Notizen bleiben in diesem Browser auf dem Gerät. Mit Export/Import kannst du sie sichern oder auf ein anderes Gerät übertragen.</p><div class="data-actions"><button id="exportBtn2" class="button button-primary" type="button">Sichtungen exportieren</button><label class="button button-outline file-button">Importieren<input id="importFile" type="file" accept="application/json,.json" hidden></label></div></article>
+      </div>
+      <div class="source-list" id="sourceList"></div>
+      <div class="license-note"><strong>Bildrechte:</strong> Die 53 Atlas-Fotos und Verbreitungskarten wurden aus dem von dir bereitgestellten *Galapagos Atlas* extrahiert und mit den im Buch angegebenen Bildnachweisen versehen. Die Rechte verbleiben bei den jeweiligen Urhebern bzw. der Charles Darwin Foundation; dieses Paket ist für deinen privaten Reisegebrauch gedacht und nicht zur öffentlichen Weiterverbreitung der Atlas-Bilder freigegeben. Drei ergänzende Fotos stammen aus Wikimedia Commons und besitzen Lizenzhinweise. Für die neu ergänzten Arten sind gezielte Commons-Bildersuchen verlinkt; die Lizenz jeder einzelnen Bilddatei muss vor einer Nutzung geprüft werden. Aus dem urheberrechtlich geschützten Fitter-Buch wurden keine Fotos übernommen.</div>
+    </section>
+
+    <footer class="site-footer"><span>GALÁPAGOS FIELD GUIDE</span><span>Version 1.6 · Datenstand 22.12.2026</span></footer>
+  </main>
+
+  <dialog id="speciesDialog" class="species-dialog">
+    <div class="dialog-bar"><button id="closeDialog" class="icon-button" type="button" aria-label="Detail schließen">×</button><span id="dialogCounter" class="dialog-counter"></span></div>
+    <div id="detailContent" class="detail-content"></div>
+  </dialog>
+
+  <input id="importFileDialog" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
