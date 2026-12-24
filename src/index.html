@@ -28,7 +28,7 @@
     <section class="intro-panel">
       <div class="intro-copy">
         <p class="eyebrow">NATURFÜHRER · SICHTUNGEN · OFFLINE</p>
-        <h1>Die Tierwelt<br><em>der Galápagos-Inseln</em></h1>
+        <h1>Die Tierwelt<br><em>der Galápagos-Inseln und Panama</em></h1>
         <p class="intro-sub">Arten entdecken, Lebensräume verstehen und eigene Sichtungen festhalten.</p>
       </div>
       <div class="progress-card">
@@ -40,6 +40,7 @@
 
     <nav class="main-tabs" aria-label="Hauptnavigation">
       <button class="tab active" data-view="species" type="button">Artenlexikon</button>
+      <button class="tab" data-view="map" type="button">Karte</button>
       <button class="tab" data-view="checklist" type="button">Meine Checkliste <span id="checkedNav" class="tab-count">0</span></button>
       <button class="tab" data-view="about" type="button">Quellen & Daten</button>
     </nav>
@@ -49,18 +50,50 @@
         <div><p class="eyebrow">ARTENÜBERSICHT</p><h2>Finde deine nächste Entdeckung</h2></div>
         <span class="result-count" id="resultCount">301 Einträge</span>
       </div>
+      <div class="encounter-guide" aria-label="Legende zur geschätzten Sichtungswahrscheinlichkeit">
+        <span>Bei gezielter Suche im Lebensraum:</span>
+        <span class="encounter-key encounter-high"><i aria-hidden="true"></i> Wahrscheinlich</span>
+        <span class="encounter-key encounter-medium"><i aria-hidden="true"></i> Möglich</span>
+        <span class="encounter-key encounter-low"><i aria-hidden="true"></i> Eher selten</span>
+        <span class="encounter-caveat">Qualitative Schätzung nach den Verbreitungsangaben, keine Garantie.</span>
+      </div>
       <div class="filters-panel">
         <label class="search-field"><span class="sr-only">Arten suchen</span><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Name, Art oder wissenschaftlicher Name …" autocomplete="off"></label>
         <div class="filter-row">
           <label><span>Tiergruppe</span><select id="groupFilter"><option value="">Alle Tiergruppen</option></select></label>
           <label><span>Herkunft</span><select id="originFilter"><option value="">Alle</option><option>Endemisch</option><option>Einheimisch</option><option>Eingeschleppt</option><option>Status im Atlas nicht eindeutig ausgewiesen</option></select></label>
-          <label><span>Insel</span><select id="islandFilter"><option value="">Alle Inseln</option></select></label>
+          <label><span>Insel / Gebiet</span><select id="islandFilter"><option value="">Alle Inseln und Gebiete</option></select></label>
           <label><span>Status</span><select id="seenFilter"><option value="all">Alle Arten</option><option value="notSeen">Noch nicht gesehen</option><option value="seen">Bereits gesehen</option></select></label>
         </div>
         <div class="quick-filters"><button class="chip active" data-quick="all" type="button">Alle</button><button class="chip" data-quick="seen" type="button">Gesehen</button><button class="chip" data-quick="notSeen" type="button">Noch offen</button><button class="chip" data-quick="endemic" type="button">Endemisch</button><button class="chip" data-quick="introduced" type="button">Eingeschleppt</button></div>
       </div>
       <div id="speciesGrid" class="species-grid" aria-live="polite"></div>
       <div id="emptyState" class="empty-state hidden"><div class="empty-symbol">⌕</div><h3>Keine passenden Arten gefunden</h3><p>Ändere die Suche oder setze einzelne Filter zurück.</p><button id="resetFilters" class="button button-outline" type="button">Filter zurücksetzen</button></div>
+    </section>
+
+    <section id="mapView" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">VERBREITUNG AUF DEN INSELN</p><h2>Wer lebt an diesem Ort?</h2></div>
+      </div>
+      <p class="map-intro">Wähle einen Punkt auf der Karte oder eine Insel aus. Atlas-Kartenfarben bleiben als Quellkategorie erhalten; sie sind keine exakten Tierzahlen. Für andere Arten zeigt die Karte die dokumentierten Inselvorkommen.</p>
+      <div class="map-controls">
+        <label class="map-island-select"><span>Insel auswählen</span><select id="mapIslandSelect"><option value="">Punkt auf der Karte wählen</option></select></label>
+        <label class="search-field map-search"><span class="sr-only">Kartenergebnisse durchsuchen</span><span class="search-icon">⌕</span><input id="mapSearch" type="search" placeholder="Ergebnisse filtern …" autocomplete="off"></label>
+      </div>
+      <div class="map-layout">
+        <div class="map-panel">
+          <div id="mapCanvas" class="map-canvas" role="button" tabindex="0" aria-label="Galápagos-Karte. Klicke auf einen Ort, um dort vorkommende Tiere zu sehen.">
+            <img id="mapBase" src="./assets/maps/galapagos-map-base.jpg" alt="Basiskarte des Galápagos-Archipels mit benannten Inseln">
+            <span id="mapPin" class="map-pin hidden" aria-hidden="true"></span>
+          </div>
+          <p class="map-footnote">Die Atlas-Karten zeigen je nach Art Verbreitungsgebiete, Häufigkeitsklassen oder Einzelbeobachtungen. Inseln aus den Karteninsets (Wolf und Darwin) kannst du über die Inselauswahl wählen.</p>
+        </div>
+        <section class="map-results-panel" aria-live="polite" aria-label="Tiere am ausgewählten Ort">
+          <div class="map-results-heading"><div><p class="eyebrow">KARTENABFRAGE</p><h3 id="mapResultTitle">Ort auswählen</h3></div><span id="mapResultCount" class="result-count"></span></div>
+          <p id="mapDataWarning" class="map-data-warning hidden"></p>
+          <div id="mapSpeciesList" class="map-species-list"><p class="map-empty">Klicke auf eine Insel oder wähle sie in der Liste aus.</p></div>
+        </section>
+      </div>
     </section>
 
     <section id="checklistView" class="view">
@@ -76,18 +109,33 @@
       <div class="section-heading"><div><p class="eyebrow">TRANSPARENZ</p><h2>Quellen, Abdeckung und Datensicherung</h2></div></div>
       <div class="about-grid">
         <article class="info-card coverage-card"><p class="eyebrow">DATENSTAND</p><h3 id="coverageTitle">301 Einträge</h3><p id="coverageNote"></p><p class="small-note">Die App ist eine umfangreiche, aber nicht vollständige Artenauswahl. Der Naturführer selbst behandelt nur einen kleinen Teil der bekannten Wirbellosenarten.</p></article>
-        <article class="info-card"><p class="eyebrow">DEINE DATEN</p><h3>Lokale Sichtungsliste</h3><p>Haken, Datum, Fundort und Notizen bleiben in diesem Browser auf dem Gerät. Mit Export/Import kannst du sie sichern oder auf ein anderes Gerät übertragen.</p><div class="data-actions"><button id="exportBtn2" class="button button-primary" type="button">Sichtungen exportieren</button><label class="button button-outline file-button">Importieren<input id="importFile" type="file" accept="application/json,.json" hidden></label></div></article>
+        <article class="info-card"><p class="eyebrow">DEINE DATEN</p><h3>Lokale Sichtungsliste</h3><p>Haken, Datum, Standort, Foto und Notizen bleiben in diesem Browser auf dem Gerät. Mit Export/Import kannst du sie sichern oder auf ein anderes Gerät übertragen.</p><div class="data-actions"><button id="exportBtn2" class="button button-primary" type="button">Sichtungen exportieren</button><label class="button button-outline file-button">Importieren<input id="importFile" type="file" accept="application/json,.json" hidden></label></div></article>
       </div>
       <div class="source-list" id="sourceList"></div>
-      <div class="license-note"><strong>Bildrechte:</strong> Die 53 Atlas-Fotos und Verbreitungskarten wurden aus dem von dir bereitgestellten *Galapagos Atlas* extrahiert und mit den im Buch angegebenen Bildnachweisen versehen. Die Rechte verbleiben bei den jeweiligen Urhebern bzw. der Charles Darwin Foundation; dieses Paket ist für deinen privaten Reisegebrauch gedacht und nicht zur öffentlichen Weiterverbreitung der Atlas-Bilder freigegeben. Drei ergänzende Fotos stammen aus Wikimedia Commons und besitzen Lizenzhinweise. Für die neu ergänzten Arten sind gezielte Commons-Bildersuchen verlinkt; die Lizenz jeder einzelnen Bilddatei muss vor einer Nutzung geprüft werden. Aus dem urheberrechtlich geschützten Fitter-Buch wurden keine Fotos übernommen.</div>
+      <div class="license-note"><strong>Bildrechte:</strong> Die 53 Atlas-Fotos und Verbreitungskarten stammen aus dem bereitgestellten <em>Galapagos Atlas</em>; Bildnachweise stehen in den Steckbriefen und die Rechte verbleiben bei den Urhebern bzw. der Charles Darwin Foundation. Sieben Bildausschnitte aus dem bereitgestellten <em>Wildlife of the Galápagos</em> sind nur für die private PWA eingebunden und nicht zur öffentlichen Weiterverbreitung bestimmt. Ergänzende Internetbilder aus Wikimedia Commons und iNaturalist werden nur mit geprüfter Artzuordnung, Urheber bzw. CC0-Hinweis, Lizenz und direkter Datei- oder Beobachtungsseite eingebunden. Es gelten die jeweiligen Lizenzbedingungen, auch bei privater Nutzung.</div>
     </section>
 
-    <footer class="site-footer"><span>GALÁPAGOS FIELD GUIDE</span><span>Version 1.6 · Datenstand 22.12.2026</span></footer>
+    <footer class="site-footer"><span>GALÁPAGOS FIELD GUIDE</span><span>Version 1.7 · Datenstand 23.12.2026</span></footer>
   </main>
 
   <dialog id="speciesDialog" class="species-dialog">
     <div class="dialog-bar"><button id="closeDialog" class="icon-button" type="button" aria-label="Detail schließen">×</button><span id="dialogCounter" class="dialog-counter"></span></div>
     <div id="detailContent" class="detail-content"></div>
+  </dialog>
+
+  <dialog id="imageViewer" class="image-viewer" aria-label="Bildansicht">
+    <div class="image-viewer-toolbar">
+      <span id="imageViewerCaption" class="image-viewer-caption"></span>
+      <div class="image-viewer-controls">
+        <button id="imageZoomOut" type="button" aria-label="Bild verkleinern">−</button>
+        <button id="imageZoomReset" type="button" aria-label="Zoom zurücksetzen">↺</button>
+        <button id="imageZoomIn" type="button" aria-label="Bild vergrößern">+</button>
+        <button id="closeImageViewer" type="button" aria-label="Bildansicht schließen">×</button>
+      </div>
+    </div>
+    <div id="imageViewerStage" class="image-viewer-stage">
+      <img id="imageViewerImage" class="image-viewer-image" alt="">
+    </div>
   </dialog>
 
   <input id="importFileDialog" type="file" accept="application/json,.json" hidden>
