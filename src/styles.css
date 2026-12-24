@@ -65,3 +65,13 @@
 .card-foot{margin-top:10px}
 @media(max-width:700px){.encounter-guide{gap:9px;margin-bottom:12px;padding:9px 10px}.encounter-guide>span:first-child{flex-basis:100%}.encounter-caveat{flex-basis:100%}.card-encounter{font-size:9px}}
 .sighting-map.leaflet-container{font:11px Inter,ui-sans-serif,system-ui,sans-serif}
+@media(max-width:700px){
+  .detail-hero{grid-template-columns:1fr}
+  .detail-hero>div:nth-child(2){order:-1}
+  .detail-photo{height:180px}
+  .filter-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filter-row label,.filter-row select{min-width:0;width:100%}
+  .filter-row select{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .main-tabs{overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+  .main-tabs::-webkit-scrollbar{display:none}
+}

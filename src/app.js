@@ -19,6 +19,10 @@
   const speciesById = id => database.species.find(s => s.id === id);
   const getPhoto = s => s.photo || s.image || s.photoRemote || s.photos?.[0]?.src || '';
   const islandLabels = s => (s.islands && s.islands.length ? s.islands.join(', ') : 'Verbreitung siehe Karte');
+  const sortIslands = islands => [...(islands || [])].sort((a,b) => {
+    const rank = name => name === 'Alle Inseln' ? 0 : name === 'Panama' ? 2 : name === 'San Blas' ? 3 : 1;
+    return rank(a) - rank(b) || a.localeCompare(b,'de');
+  });
   const MAP_SIZE = {width:1014,height:1062};
   const MAP_REGIONS = [
     {key:'darwin',name:'Darwin',aliases:['Darwin'],x:74,y:210,rx:48,ry:34,cluster:'north'},
@@ -611,9 +615,10 @@
     const seen = Boolean(sightings[s.id]?.seen);
     const status = s.origin || 'Status offen';
     const encounter = encounterRating(s);
+    const islands = sortIslands(s.islands);
     return `<article class="species-card" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="Details zu ${esc(s.name)} öffnen">
       <div class="card-image">${photoHtml(s)}<div class="card-badges"><span class="mini-badge">${esc(s.group)}</span></div>${seen?'<span class="seen-mark" title="Gesehen">✓</span>':''}</div>
-      <div class="card-body"><div class="card-group">${esc(status)}</div><div class="card-title">${esc(s.name)}</div><div class="card-scientific">${esc(s.scientific)}</div><div class="card-encounter encounter-${encounter.level}" title="Qualitative Schätzung anhand der Verbreitungsangabe"><span class="encounter-light" aria-hidden="true"></span><span>${encounter.label}</span></div><div class="card-foot"><span class="card-location">${esc((s.islands||[]).join(' · ') || (s.atlasPage ? 'Verbreitungskarte' : 'Feldführer'))}</span><span class="card-arrow">↗</span></div></div>
+      <div class="card-body"><div class="card-group">${esc(status)}</div><div class="card-title">${esc(s.name)}</div><div class="card-scientific">${esc(s.scientific)}</div><div class="card-encounter encounter-${encounter.level}" title="Qualitative Schätzung anhand der Verbreitungsangabe"><span class="encounter-light" aria-hidden="true"></span><span>${encounter.label}</span></div><div class="card-foot"><span class="card-location">${esc(islands.join(' · ') || (s.atlasPage ? 'Verbreitungskarte' : 'Feldführer'))}</span><span class="card-arrow">↗</span></div></div>
     </article>`;
   }
   function renderSpecies() {
@@ -653,7 +658,7 @@
       ${galleryBlock}
       <div class="detail-layout"><div>
         <section class="detail-section"><h3>Lebensraum</h3><p>${esc(s.habitat||'Im vorliegenden Quellenmaterial nicht genauer beschrieben.')}</p></section>
-        <section class="detail-section"><h3>Verbreitung</h3><p>${esc(s.distribution||'Siehe Verbreitungskarte bzw. weiterführende Quelle.')}</p>${(s.islands||[]).length?`<div class="detail-islands" style="margin-top:9px">${s.islands.map(i=>`<span class="island-tag">${esc(i)}</span>`).join('')}</div>`:''}</section>
+        <section class="detail-section"><h3>Verbreitung</h3><p>${esc(s.distribution||'Siehe Verbreitungskarte bzw. weiterführende Quelle.')}</p>${(s.islands||[]).length?`<div class="detail-islands" style="margin-top:9px">${sortIslands(s.islands).map(i=>`<span class="island-tag">${esc(i)}</span>`).join('')}</div>`:''}</section>
         <section class="detail-section"><h3>Nahrung</h3><p>${esc(s.diet||'Im vorliegenden Quellenmaterial nicht genauer angegeben.')}</p></section>
         <section class="detail-section"><h3>Beobachtungstipp</h3><p>${esc(s.tip||'Achte auf den angegebenen Lebensraum und prüfe vor Ort die aktuellen Hinweise des Nationalparks.')}</p></section>
         ${s.fieldGuide?`<section class="detail-section"><h3>Ergänzung aus dem Naturführer</h3><p>${esc(s.fieldGuide)}</p></section>`:''}
@@ -662,7 +667,7 @@
         <div class="sighting-card"><div class="sighting-head"><h3>Meine Sichtung</h3><label class="sighting-toggle"><input id="seenToggle" type="checkbox" ${entry.seen?'checked':''}> Gesehen</label></div>
           <div class="sighting-fields">
             <label>Datum<input id="sightingDate" type="date" value="${esc(entry.date||today())}"></label>
-            <div class="sighting-location-field"><span class="sighting-field-label">Standort</span><p id="sightingLocationSummary" class="sighting-location-summary">${esc(formatStoredLocation(entry.location)||'Wird ermittelt …')}</p><button id="useCurrentLocation" class="button button-outline location-current-button" type="button">Aktuellen Standort nutzen</button>
+            <div class="sighting-location-field"><span class="sighting-field-label">Standort</span><p id="sightingLocationSummary" class="sighting-location-summary">${esc(formatStoredLocation(entry.location)||'Kein Standort ausgewählt')}</p><button id="useCurrentLocation" class="button button-outline location-current-button" type="button">Aktuellen Standort nutzen</button>
               <details id="sightingMapPanel" class="sighting-map-panel"><summary>Punkt auf OpenStreetMap wählen</summary><p class="map-selection-help">Klicke auf die Karte, um den Fundort festzulegen. Die Kartenauswahl benötigt eine Internetverbindung.</p><div id="sightingMap" class="sighting-map" data-tile-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" role="application" aria-label="OpenStreetMap zur Auswahl eines Sichtungsorts"></div></details>
             </div>
             <label class="sighting-photo-field">Foto hochladen<input id="sightingPhotoFile" type="file" accept="image/*"><span class="photo-upload-help">GPS-Daten im Foto überschreiben den ausgewählten Standort.</span></label>
@@ -692,11 +697,6 @@
       if(file)handleSightingPhoto(context,file);
       event.target.value='';
     });
-    if(!context.selectedLocation&&!context.legacyLocation){
-      context.locating=true;
-      renderSightingLocation(context);
-      requestCurrentLocation(context,true);
-    }
   }
   function renderChecklist() {
     const items = database.species.filter(s=>sightings[s.id]?.seen).sort((a,b)=>(sightings[a.id].date||'').localeCompare(sightings[b.id].date||''));
